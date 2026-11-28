@@ -1,0 +1,29 @@
+# Izveštaj o testiranju aplikacije Calculator (Black-Box i testiranje prihvatljivosti)
+
+## 1. Pregled testnih slučajeva i pronađenih grešaka
+
+| ID | Ulazni podatak (Input) | Očekivani rezultat | Dobijeni rezultat | Status | Opis greške / zapažanje |
+|---|---|---|---|---|---|
+| TC-01 | `4+5` | `9.0` | `9.0` | PASS | Osnovno sabiranje dva pozitivna broja radi ispravno. |
+| TC-02 | `10+5*4+3` | `33.0` | `33.0` | PASS | Prioritet računskih operacija (množenje pre sabiranja) radi ispravno za osnovni slučaj. |
+| TC-03 | `4 + 5` (sa razmacima) | `9.0` | `ERROR` | FAIL | Program ne uklanja praznine (`trim()` / `replaceAll`), pa unos sa razmacima pada. |
+| TC-04 | `10/0` | Poruka o grešci (deljenje nulom nije dozvoljeno) | `Infinity` | FAIL | Nedostaje provera deljenja nulom; program vraća `Infinity` umesto poruke o grešci. |
+| TC-05 | `0/0` | Poruka o grešci | `NaN` | FAIL | Deljenje nule nulom vraća `NaN` umesto kontrolisane poruke o grešci. |
+| TC-06 | `5*-2` ili `10/-2` | `-10.0` / `-5.0` | `ERROR` | FAIL | Program ne podržava negativne brojeve nakon operatora `*`, `/`, `+` ili `-` (npr. `5*-2` puca pri parsiranju jer `split` ostavlja prazan string). |
+| TC-07 | `5+` (operator na kraju) | `ERROR` | `5.0` | FAIL | Petlja za čitanje operatora ide do `length() - 1`, pa se operator na kraju ignoriše umesto da se prijavi greška. |
+| TC-08 | `5` (samo jedan broj) | `5.0` | `5.0` | PASS | Vraća uneti broj u decimalnom formatu. |
+| TC-09 | `""` (prazan unos / samo Enter) | Poruka o grešci ili ponovni unos | `StringIndexOutOfBoundsException` (pad programa) | FAIL | Aplikacija puca pri pozivu `expression.charAt(0)` jer ne proverava da li je unos prazan. |
+| TC-10 | `EXIT` ili `Exit` | Prekid programa | `ERROR` | FAIL | Komanda za izlazak je osetljiva na velika i mala slova (`equals("exit")`), pa `EXIT` tretira kao matematički izraz. |
+| TC-11 | `10-3-2` | `5.0` | `5.0` | PASS | Uzastopno oduzimanje s leva na desno radi ispravno. |
+| TC-12 | `20/4/2` | `2.5` | `2.5` | PASS | Uzastopno deljenje s leva na desno radi ispravno. |
+| TC-13 | `2,5+1,5` (decimalni zarez) | `4.0` ili jasna poruka | `ERROR` | FAIL | Podržana je samo decimalna tačka (`.`), dok unos sa zarezom vraća generičko `ERROR` bez objašnjenja korisniku. |
+
+---
+
+## 2. Zaključak testiranja prihvatljivosti
+
+Aplikacija uspešno izvršava osnovne aritmetičke izraze bez razmaka i sa pozitivnim brojevima, uključujući poštovanje prioriteta operacija (`*` i `/` pre `+` i `-`). Međutim, program **nije spreman za produkciju** jer:
+1. Pada (`crash`) na prazan unos (`Enter`).
+2. Ne obrađuje deljenje nulom (`Infinity` / `NaN`).
+3. Ne podržava razmake u izrazu niti negativne brojeve u sredini izraza (npr. `4 * -2`).
+4. Ignoriše neispravan operator na samom kraju izraza (npr. `5+`).
